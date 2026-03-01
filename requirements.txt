@@ -1,0 +1,4 @@
+xarray>=2022.6
+numpy>=1.23
+matplotlib>=3.6
+netCDF4>=1.6

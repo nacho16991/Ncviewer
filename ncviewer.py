@@ -146,8 +146,12 @@ class NCViewer:
     # ──────────────────────────────────────────────────────────────────────────
 
     def _build_main_layout(self):
-        top = ttk.Frame(self.root)
-        top.pack(fill=tk.BOTH, expand=True, padx=4, pady=4)
+        # Vertical split: top = three-pane plot area, bottom = console
+        self._vpane = ttk.PanedWindow(self.root, orient=tk.VERTICAL)
+        self._vpane.pack(fill=tk.BOTH, expand=True, padx=4, pady=4)
+
+        top = ttk.Frame(self._vpane)
+        self._vpane.add(top, weight=4)
 
         pane = ttk.PanedWindow(top, orient=tk.HORIZONTAL)
         pane.pack(fill=tk.BOTH, expand=True)
@@ -281,7 +285,7 @@ class NCViewer:
             text="xarray Console  [ds = Dataset, da = current DataArray, "
                  "np = numpy, xr = xarray, plt = matplotlib.pyplot]"
         )
-        outer.pack(fill=tk.X, padx=5, pady=(0, 5))
+        self._vpane.add(outer, weight=1)
 
         # Output
         self._cout = tk.Text(

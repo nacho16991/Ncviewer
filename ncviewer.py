@@ -228,7 +228,8 @@ class NCViewer:
         ttk.Checkbutton(tb, text="2–98% scale",
                         variable=self._autoscale_var).pack(side=tk.LEFT, padx=6)
 
-        ttk.Button(tb, text="▶  Plot", command=self.plot_data).pack(side=tk.LEFT, padx=6)
+        ttk.Button(tb, text="▶  Plot",  command=self.plot_data).pack(side=tk.LEFT, padx=6)
+        ttk.Button(tb, text="↺ Reset", command=self._reset_da).pack(side=tk.LEFT, padx=2)
 
         # Figure
         ff = ttk.Frame(parent)
@@ -282,8 +283,8 @@ class NCViewer:
     def _build_console(self):
         outer = ttk.LabelFrame(
             self.root,
-            text="xarray Console  [ds = Dataset, da = current DataArray, "
-                 "np = numpy, xr = xarray, plt = matplotlib.pyplot]"
+            text="xarray Console  [ds = Dataset,  da = current DataArray,  "
+                 "orig = original unsliced variable,  np · xr · plt]"
         )
         self._vpane.add(outer, weight=1)
 
@@ -596,6 +597,13 @@ class NCViewer:
     # Plotting
     # ──────────────────────────────────────────────────────────────────────────
 
+    def _reset_da(self):
+        if self.current_var is None:
+            self._log("No variable selected to reset.", "info")
+            return
+        self._select_variable(self.current_var)
+        self._log(f"Reset 'da' to original ds['{self.current_var}']", "info")
+
     def plot_data(self):
         if self.da is None:
             messagebox.showinfo("No variable", "Please open a file and select a variable.")
@@ -710,12 +718,16 @@ class NCViewer:
         self._log(f">>> {cmd}", "prompt")
         self._cin.delete(0, tk.END)
 
+        orig = (self.ds[self.current_var]
+                if (self.ds is not None and self.current_var is not None)
+                else None)
         ns = {
-            "ds":  self.ds,
-            "da":  self.da,
-            "np":  np,
-            "xr":  xr,
-            "plt": plt,
+            "ds":   self.ds,
+            "da":   self.da,
+            "orig": orig,
+            "np":   np,
+            "xr":   xr,
+            "plt":  plt,
         }
 
         old_stdout = sys.stdout
@@ -825,11 +837,15 @@ class NCViewer:
             "NCViewer – Console Reference\n"
             "============================\n\n"
             "Available names:\n"
-            "  ds   xarray.Dataset  (the loaded file)\n"
-            "  da   xarray.DataArray (selected variable)\n"
-            "  np   numpy\n"
-            "  xr   xarray\n"
-            "  plt  matplotlib.pyplot\n\n"
+            "  ds    xarray.Dataset   (the loaded file)\n"
+            "  da    xarray.DataArray (current working variable)\n"
+            "  orig  xarray.DataArray (original unsliced variable – read-only)\n"
+            "  np    numpy\n"
+            "  xr    xarray\n"
+            "  plt   matplotlib.pyplot\n\n"
+            "Restoring the original data:\n"
+            "  Click the  ↺ Reset  button in the toolbar, or type:\n"
+            "    da = orig\n\n"
             "Spatial / spectral slicing examples:\n"
             "  da.sel(lat=slice(-30, 30))\n"
             "  da.sel(lat=0, method='nearest')\n"
